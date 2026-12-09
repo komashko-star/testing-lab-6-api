@@ -10,15 +10,11 @@ def weight_surcharge(weight):
         return 0
     return math.ceil(weight - 5) * 50
 
-def get_base_cost(zone):
-    return (
-        300 if zone == DeliveryZone.LOCAL else
-        500 if zone == DeliveryZone.REGIONAL else
-        800
-    )
+def get_base_cost(zone: DeliveryZone) -> int:
+    return BASE_TARIFF[zone]
 
 def calculate_cost(zone, order_cost, weight):
-    threshold = 5000 if zone == DeliveryZone.LOCAL else 8000
+    threshold = FREE_THRESHOLD[zone]
     if not zone == DeliveryZone.REMOTE and order_cost >= threshold:
         return 0
 
