@@ -7,15 +7,15 @@ from models import DeliveryZone
 
 
 class GeoService(Protocol):
-    async def resolve_zone(self, address): ...
+    async def resolve_zone(self, address: str) -> DeliveryZone: ...
 
 
 class HttpGeoService:
-    def __init__(self, base_url, timeout = 2.0):
+    def __init__(self, base_url: str, timeout: float = 2.0) -> None:
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
 
-    async def resolve_zone(self, address):
+    async def resolve_zone(self, address: str) -> DeliveryZone:
         try:
             async with httpx.AsyncClient(timeout=self._timeout) as client:
                 resp = await client.post(
