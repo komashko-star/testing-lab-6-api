@@ -42,3 +42,29 @@ def validate_pickup(items):
         return RejectionReason.PICKUP_ONLY_PRESENT
     return None
 
+class DeliveryService:
+    def __init__(self, geo):
+        self._geo = geo
+
+    async def calculate(self, req):
+        reason = (
+            validate_weight(req.weight)
+            or validate_order_cost(req.order_cost)
+            or validate_pickup(req.items)
+        )
+        if reason is not None:
+            return Rejection(order_id=req.order_id, reason=reason)
+
+        try:
+            zone = await self._geo.resolve_zone(req.address)
+        except GeoZoneUnknownError:
+            return Rejection(req.order_id, RejectionReason.GEO_ZONE_UNKNOWN)
+        except GeoServiceError:
+            return Rejection(req.order_id, RejectionReason.GEO_SERVICE_ERROR)
+
+        return DeliveryOffer(
+            order_id=req.order_id,
+            zone=zone,
+            weight=req.weight,
+            delivery_cost=calculate_cost(zone, req.order_cost, req.weight),
+        )
